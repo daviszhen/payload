@@ -2,6 +2,7 @@ import type { SanitizedCollectionConfig } from '../collections/config/types.js'
 import type { SanitizedConfig } from '../config/types.js'
 import type { Field, FlattenedField } from '../fields/config/types.js'
 
+import { flattenAllFields } from '../utilities/flattenAllFields.js'
 import { hasAutosaveEnabled, hasDraftsEnabled } from '../utilities/getVersionsConfig.js'
 import { versionSnapshotField } from './baseFields.js'
 
@@ -10,6 +11,8 @@ export const buildVersionCollectionFields = <T extends boolean = false>(
   collection: SanitizedCollectionConfig,
   flatten?: T,
 ): true extends T ? FlattenedField[] : Field[] => {
+  const flattenedFields = collection.flattenedFields ?? flattenAllFields({ fields: collection.fields })
+
   const fields: FlattenedField[] = [
     {
       name: 'parent',
@@ -22,7 +25,7 @@ export const buildVersionCollectionFields = <T extends boolean = false>(
       type: 'group',
       fields: collection.fields.filter((field) => !('name' in field) || field.name !== 'id'),
       ...(flatten && {
-        flattenedFields: collection.flattenedFields.filter((each) => each.name !== 'id'),
+        flattenedFields: flattenedFields.filter((each) => each.name !== 'id'),
       })!,
     },
     {

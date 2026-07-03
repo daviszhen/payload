@@ -2,6 +2,7 @@ import type { SanitizedConfig } from '../config/types.js'
 import type { Field, FlattenedField } from '../fields/config/types.js'
 import type { SanitizedGlobalConfig } from '../globals/config/types.js'
 
+import { flattenAllFields } from '../utilities/flattenAllFields.js'
 import { hasAutosaveEnabled, hasDraftsEnabled } from '../utilities/getVersionsConfig.js'
 import { versionSnapshotField } from './baseFields.js'
 
@@ -10,13 +11,15 @@ export const buildVersionGlobalFields = <T extends boolean = false>(
   global: SanitizedGlobalConfig,
   flatten?: T,
 ): true extends T ? FlattenedField[] : Field[] => {
+  const flattenedFields = global.flattenedFields ?? flattenAllFields({ fields: global.fields })
+
   const fields: FlattenedField[] = [
     {
       name: 'version',
       type: 'group',
       fields: global.fields,
       ...(flatten && {
-        flattenedFields: global.flattenedFields,
+        flattenedFields,
       })!,
     },
     {
